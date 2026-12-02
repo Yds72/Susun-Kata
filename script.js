@@ -2,6 +2,8 @@
 let state = {
   soalIndex: 0,
   skor: 0,
+  jumlahBenar: 0,
+  jedaId: null,
   maxSkor: 0,
   timerId: null,
   waktuTersisa: 30,
@@ -32,11 +34,13 @@ const el = {
   hasilMax: document.getElementById("hasil-max"),
   bintang: document.getElementById("bintang"),
   hasilPesan: document.getElementById("hasil-pesan"),
+  hasilBenar: document.getElementById("hasil-benar"),
+  hasilTotal: document.getElementById("hasil-total"),
   highscoreValue: document.getElementById("highscore-value"),
 };
 
 // ==========================================
-// SISTEM AUDIO (Web Audio API)
+// SISTEM AUDIO GAME (WEB AUDIO API)
 // ==========================================
 let audioCtx;
 
@@ -64,7 +68,6 @@ function playSoundIncomplete() {
   osc.start();
   osc.stop(audioCtx.currentTime + 0.15);
 
-  // Bip kedua
   setTimeout(() => {
     const osc2 = audioCtx.createOscillator();
     const gain2 = audioCtx.createGain();
@@ -147,8 +150,18 @@ function playSoundFinish() {
 }
 // ==========================================
 
+
 // Tampilkan layar
 function showScreen(name) {
+  // FITUR BARU: Hentikan paksa video YouTube dengan mereset URL iframe-nya
+  if (name !== "materi") {
+    const videoIframe = document.getElementById("youtube-video");
+    if (videoIframe) {
+      // Trik reset: Mengubah src ke dirinya sendiri akan mematikan video secara instan
+      videoIframe.src = videoIframe.src; 
+    }
+  }
+
   Object.values(screens).forEach((s) => s.classList.remove("active"));
   screens[name].classList.add("active");
 }
@@ -185,8 +198,10 @@ function clearFeedback() {
 function mulaiPermainan() {
   initAudio(); // Aktifkan audio context pada interaksi pertama user
   state.soalIndex = 0;
+  clearTimeout(state.jedaId);
   state.skor = 0;
-  state.maxSkor = daftarSoal.length * 100;
+  state.jumlahBenar = 0;
+  state.maxSkor = daftarSoal.length * 130; // 100 poin + bonus waktu maksimal 30
   state.sedangPeriksa = false;
 
   el.soalTotal.textContent = daftarSoal.length;
@@ -202,7 +217,7 @@ function muatSoal() {
   clearInterval(state.timerId);
   state.waktuTersisa = 30;
   state.sedangPeriksa = false;
-  el.timer.textContent = state.waktuTersisa;
+  tampilkanWaktu();
   clearFeedback();
 
   const soal = daftarSoal[state.soalIndex];
@@ -251,16 +266,29 @@ function pindahKata(chip) {
   }
 }
 
+// Tampilkan waktu, merah jika sisa 10 detik atau kurang
+function tampilkanWaktu() {
+  el.timer.textContent = state.waktuTersisa;
+  el.timer.parentElement.classList.toggle("hampir-habis", state.waktuTersisa <= 10);
+}
+
+// Pindah ke soal berikutnya setelah jeda
+function lanjutSetelah(ms) {
+  clearTimeout(state.jedaId);
+  state.jedaId = setTimeout(nextSoal, ms);
+}
+
 // Mulai timer
 function startTimer() {
   state.timerId = setInterval(() => {
     state.waktuTersisa--;
-    el.timer.textContent = state.waktuTersisa;
+    tampilkanWaktu();
     if (state.waktuTersisa <= 0) {
       clearInterval(state.timerId);
+      state.sedangPeriksa = true;
       feedback("Waktu habis! Lanjut soal berikutnya.", "salah");
       playSoundWrong(); // Bunyi waktu habis
-      setTimeout(() => nextSoal(), 1500);
+      lanjutSetelah(1500);
     }
   }, 1000);
 }
@@ -319,28 +347,20 @@ function periksaJawaban() {
     const bonusWaktu = state.waktuTersisa;
     const skorDidapat = 100 + bonusWaktu;
     state.skor += skorDidapat;
+    state.jumlahBenar++;
     el.skor.textContent = state.skor;
 
     feedback(`Benar! +${skorDidapat} poin (bonus waktu +${bonusWaktu})`, "benar");
     playSoundCorrect(); // AUDIO: Jawaban Benar
 
-    setTimeout(() => {
-      state.sedangPeriksa = false;
-      nextSoal();
-    }, 1800);
+    lanjutSetelah(1800);
     return;
   }
 
-  // JIKA SALAH: pesan singkat, biarkan warna chip yang memberi tahu
-  feedback(`${jumlahBenar} dari ${kataBenarArray.length} kata sudah benar.`, "salah");
+  // JIKA SALAH: tampilkan warna, lalu lanjut ke soal berikutnya
+  feedback(`Salah! ${jumlahBenar} dari ${kataBenarArray.length} kata di posisi benar.`, "salah");
   playSoundWrong(); // AUDIO: Jawaban Salah
-
-  // Efek warna sementara: hapus class setelah 1.5 detik
-  setTimeout(() => {
-    kataDiJawaban.forEach((k) => k.classList.remove("benar", "salah"));
-    state.sedangPeriksa = false;
-    if (state.waktuTersisa > 0) startTimer();
-  }, 1500);
+  lanjutSetelah(2000);
 }
 
 // Ulangi soal (reset total)
@@ -350,7 +370,7 @@ function ulangiSoal() {
   clearInterval(state.timerId);
   state.sedangPeriksa = false;
   state.waktuTersisa = 30;
-  el.timer.textContent = state.waktuTersisa;
+  tampilkanWaktu();
   clearFeedback();
 
   // Kembalikan semua kata ke bank kata, hapus tanda benar/salah
@@ -390,7 +410,11 @@ function selesaiPermainan() {
   el.hasilSkor.textContent = state.skor;
   el.hasilMax.textContent = state.maxSkor;
 
-  const persen = state.skor / state.maxSkor;
+  el.hasilBenar.textContent = state.jumlahBenar;
+  el.hasilTotal.textContent = daftarSoal.length;
+
+  // Bintang dihitung dari jumlah soal yang benar
+  const persen = state.jumlahBenar / daftarSoal.length;
   let bintang = "★";
   let pesan = "Terus berlatih ya!";
   if (persen >= 0.4) {
@@ -416,7 +440,7 @@ function selesaiPermainan() {
   loadHighscore();
 
   showScreen("hasil");
-  playSoundFinish(); // AUDIO: Selesai Bermain
+  playSoundFinish();
 }
 
 // Keluar ke menu
@@ -425,6 +449,7 @@ function keluarKeMenu() {
   if (!konfirmasi) return;
 
   clearInterval(state.timerId);
+  clearTimeout(state.jedaId);
   state.sedangPeriksa = false;
   loadHighscore();
   showScreen("menu");
@@ -442,9 +467,10 @@ function bindEvents() {
   document.getElementById("btn-ulangi").addEventListener("click", ulangiSoal);
   document.getElementById("btn-lewati").addEventListener("click", () => {
     if (state.sedangPeriksa) return;
+    state.sedangPeriksa = true;
     clearInterval(state.timerId);
     feedback("Soal dilewati.", "info");
-    setTimeout(() => nextSoal(), 800);
+    lanjutSetelah(800);
   });
   document.getElementById("btn-menu-game").addEventListener("click", keluarKeMenu);
   document.getElementById("btn-main-lagi").addEventListener("click", mulaiPermainan);
