@@ -24,20 +24,35 @@
         <p class="hint-menu">Baru pertama kali? Baca Materi Pembelajaran dulu ya.</p>
       </section>
 
-      <!-- Materi Pembelajaran -->
+      <!-- Materi Pembelajaran (NARASI DIREVISI) -->
       <section id="screen-materi" class="screen">
         <h2 class="title title-sm">Materi Pembelajaran</h2>
 
+        <div class="narasi-bar" id="narasi-bar">
+          <div class="narasi-kontrol">
+            <button class="btn btn-primary btn-narasi" id="btn-narasi-putar" type="button">&#9654; Putar Narasi</button>
+            <button class="btn btn-secondary btn-narasi" id="btn-narasi-stop" type="button" disabled>&#9632; Berhenti</button>
+            <label class="narasi-opsi" for="narasi-kecepatan">
+              Kecepatan
+              <select id="narasi-kecepatan">
+                <option value="0.8">Lambat</option>
+                <option value="0.95" selected>Normal</option>
+                <option value="1.1">Cepat</option>
+              </select>
+            </label>
+          </div>
+          <p class="narasi-status" id="narasi-status" aria-live="polite">Tekan Putar Narasi untuk mendengarkan penjelasan materi.</p>
+        </div>
+
         <div class="materi-container">
-          
-          <!-- KARTU VIDEO YOUTUBE BARU -->
+
           <div class="materi-card video-card">
             <h3 class="materi-judul">Video Pembelajaran</h3>
-            <p class="materi-teks">Tonton video singkat berikut untuk memahami konsep dasar menyusun kalimat.</p>
-                        <div class="video-wrapper">
+            <p class="materi-teks">Tonton video singkat berikut untuk memahami cara menyusun kalimat dengan benar. Setelah itu, lanjutkan membaca materi di bawah ini.</p>
+            <div class="video-wrapper">
               <iframe 
                 id="youtube-video"
-                src="https://www.youtube.com/embed/qMRPM22zDPU?enablejsapi=1&origin=https://yoursite.com" 
+                src="https://www.youtube.com/embed/qMRPM22zDPU?enablejsapi=1" 
                 title="YouTube video player" 
                 frameborder="0" 
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
@@ -47,49 +62,73 @@
             </div>
           </div>
 
-          <div class="materi-card">
-            <h3 class="materi-judul">Apa Itu Kalimat?</h3>
-            <p class="materi-teks">Kalimat adalah satuan bahasa terkecil yang mengungkapkan pikiran secara utuh. Kalimat yang baik tersusun dari kata-kata yang runtut sehingga mudah dipahami oleh pembaca atau pendengar.</p>
+          <div id="card-kalimat" class="materi-card">
+            <h3 class="materi-judul">1. Apa Itu Kalimat?</h3>
+            <button class="btn-dengar" data-kartu="card-kalimat" type="button">&#9654; Dengar</button>
+            <p class="materi-teks">Kalimat adalah rangkaian kata yang disusun secara teratur untuk menyampaikan pikiran atau perasaan secara lengkap. Kalau urutan katanya tepat, pembaca langsung paham maksudnya. Kalau urutannya acak, maknanya bisa membingungkan atau bahkan berubah.</p>
+            <p class="materi-teks">Bandingkan dua susunan ini:</p>
+            <ul class="materi-list">
+              <li>Salah: <b>buku di membaca aku perpustakaan</b></li>
+              <li>Benar: <b>aku membaca buku di perpustakaan</b></li>
+            </ul>
+            <p class="materi-teks">Di dalam permainan, semua kalimat ditulis tanpa huruf kapital dan tanda baca supaya kamu fokus pada urutan katanya.</p>
           </div>
 
-          <div class="materi-card">
-            <h3 class="materi-judul">Pola SPOK</h3>
-            <p class="materi-teks">Kalimat yang baik umumnya mengikuti pola <b>SPOK</b>:</p>
+          <div id="card-spok" class="materi-card">
+            <h3 class="materi-judul">2. Unsur Kalimat: SPOK</h3>
+            <button class="btn-dengar" data-kartu="card-spok" type="button">&#9654; Dengar</button>
+            <p class="materi-teks">Agar urutan kata tepat, kenali dulu empat unsur utama kalimat yang disingkat <b>SPOK</b>:</p>
             <ul class="materi-list">
-              <li><b>S</b>ubjek — pelaku atau tokoh (siapa?)</li>
-              <li><b>P</b>redikat — kegiatan atau kata kerja (melakukan apa?)</li>
-              <li><b>O</b>bjek — sasaran tindakan (apa yang dikenai?)</li>
-              <li><b>K</b>eterangan — tempat, waktu, atau cara</li>
+              <li><b>S</b>ubjek: pelaku atau hal yang dibicarakan. Jawab dengan pertanyaan <i>"siapa atau apa?"</i></li>
+              <li><b>P</b>redikat: tindakan atau keadaan subjek. Jawab dengan pertanyaan <i>"melakukan apa?"</i></li>
+              <li><b>O</b>bjek: sasaran dari tindakan. Jawab dengan pertanyaan <i>"apa yang dikenai tindakan?"</i></li>
+              <li><b>K</b>eterangan: informasi tambahan seperti tempat, waktu, atau cara. Jawab dengan pertanyaan <i>"di mana, kapan, atau bagaimana?"</i></li>
             </ul>
           </div>
 
-          <div class="materi-card contoh">
-            <h3 class="materi-judul">Contoh Kalimat</h3>
+          <div id="card-urutan" class="materi-card">
+            <h3 class="materi-judul">3. Aturan Urutan</h3>
+            <button class="btn-dengar" data-kartu="card-urutan" type="button">&#9654; Dengar</button>
+            <p class="materi-teks">Dalam bahasa Indonesia, urutan yang paling umum adalah:</p>
+            <p class="materi-teks"><b>Subjek &rarr; Predikat &rarr; Objek &rarr; Keterangan</b></p>
+            <p class="materi-teks">Yang wajib ada hanyalah <b>Subjek</b> dan <b>Predikat</b>. Objek dan Keterangan boleh tidak ada, tergantung isi kalimatnya. Contohnya, kalimat <b>"adik tidur"</b> sudah lengkap hanya dengan Subjek dan Predikat.</p>
+          </div>
+
+          <div id="card-contoh-lengkap" class="materi-card contoh">
+            <h3 class="materi-judul">Contoh Kalimat Lengkap</h3>
+            <button class="btn-dengar" data-kartu="card-contoh-lengkap" type="button">&#9654; Dengar</button>
             <p class="materi-teks"><b>"Ayah membaca koran di teras"</b></p>
             <ul class="materi-list">
-              <li>Subjek: <b>Ayah</b></li>
-              <li>Predikat: <b>membaca</b></li>
-              <li>Objek: <b>koran</b></li>
-              <li>Keterangan: <b>di teras</b></li>
+              <li>Subjek: <b>Ayah</b> (siapa yang membaca?)</li>
+              <li>Predikat: <b>membaca</b> (melakukan apa?)</li>
+              <li>Objek: <b>koran</b> (apa yang dibaca?)</li>
+              <li>Keterangan: <b>di teras</b> (di mana?)</li>
             </ul>
           </div>
 
-          <div class="materi-card">
-            <h3 class="materi-judul">Tips Menyusun Kalimat</h3>
+          <div id="card-tips" class="materi-card">
+            <h3 class="materi-judul">4. Tips Menyusun Kalimat</h3>
+            <button class="btn-dengar" data-kartu="card-tips" type="button">&#9654; Dengar</button>
             <ol class="materi-list">
-              <li>Mulai dari <b>Subjek</b> (pelaku)</li>
-              <li>Lanjutkan dengan <b>Predikat</b> (kegiatan)</li>
-              <li>Tambahkan <b>Objek</b> jika ada</li>
-              <li>Lengkapi dengan <b>Keterangan</b></li>
-              <li>Baca ulang kalimat untuk memastikan runtut</li>
+              <li>Cari dulu <b>Subjek</b>: siapa pelakunya? Letakkan di awal.</li>
+              <li>Cari <b>Predikat</b>: kata kerja yang menunjukkan kegiatan. Letakkan setelah subjek.</li>
+              <li>Cari <b>Objek</b> jika ada: benda atau hal yang dikenai kegiatan. Letakkan setelah predikat.</li>
+              <li>Tambahkan <b>Keterangan</b> di akhir, biasanya diawali kata seperti <i>di</i>, <i>ke</i>, <i>pada</i>, atau <i>setiap</i>.</li>
+              <li>Baca ulang kalimatnya. Jika terdengar janggal, periksa lagi urutannya.</li>
             </ol>
           </div>
 
-          <div class="materi-card contoh">
+          <div id="card-latihan" class="materi-card contoh">
             <h3 class="materi-judul">Contoh Latihan</h3>
-            <p class="materi-teks">Kata: <b>[ke, ibu, pergi, pasar]</b></p>
+            <button class="btn-dengar" data-kartu="card-latihan" type="button">&#9654; Dengar</button>
+            <p class="materi-teks">Kata acak: <b>[ke, ibu, pergi, pasar]</b></p>
             <p class="materi-teks">Jawaban: <b>ibu pergi ke pasar</b></p>
-            <p class="materi-teks">Penjelasan: Subjek <b>ibu</b>, Predikat <b>pergi</b>, Keterangan <b>ke pasar</b>.</p>
+            <ul class="materi-list">
+              <li>Subjek: <b>ibu</b></li>
+              <li>Predikat: <b>pergi</b></li>
+              <li>Keterangan: <b>ke pasar</b></li>
+            </ul>
+            <p class="materi-teks">Kalimat ini tidak memiliki Objek, tetapi tetap benar karena Subjek dan Predikatnya sudah ada.</p>
           </div>
         </div>
 
