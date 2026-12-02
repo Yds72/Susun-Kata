@@ -34,9 +34,10 @@
           <div class="materi-card video-card">
             <h3 class="materi-judul">Video Pembelajaran</h3>
             <p class="materi-teks">Tonton video singkat berikut untuk memahami konsep dasar menyusun kalimat.</p>
-            <div class="video-wrapper">
+                        <div class="video-wrapper">
               <iframe 
-                src="https://www.youtube.com/embed/qMRPM22zDPU?si=bPg3jmB9BkZTvQC2" 
+                id="youtube-video"
+                src="https://www.youtube.com/embed/qMRPM22zDPU?enablejsapi=1&origin=https://yoursite.com" 
                 title="YouTube video player" 
                 frameborder="0" 
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
@@ -106,7 +107,7 @@
           <li>Klik kata di kotak <b>Jawaban</b> untuk mengembalikannya ke <b>Bank Kata</b>.</li>
           <li>Susun kata menjadi kalimat yang benar sesuai pola <b>SPOK</b>.</li>
           <li>Kata yang posisinya benar akan berwarna <b>hijau</b>, kata yang salah posisinya berwarna <b>merah</b>.</li>
-          <li>Jika sudah yakin semua kata benar, klik <b>Periksa</b>.</li>
+          <li>Jika sudah yakin, klik <b>Periksa</b>. Setiap soal hanya bisa diperiksa <b>satu kali</b>, lalu lanjut ke soal berikutnya.</li>
           <li>Klik <b>Ulangi</b> jika ingin mengulang dari awal soal.</li>
           <li>Waktu setiap soal 30 detik.</li>
         </ol>
@@ -116,7 +117,7 @@
       <!-- Permainan -->
       <section id="screen-game" class="screen">
         <header class="game-header">
-          <div class="info">Soal <span id="soal-num">1</span>/<span id="soal-total">5</span></div>
+          <div class="info">Soal <span id="soal-num">1</span>/<span id="soal-total">10</span></div>
           <div class="info">Waktu <span id="timer">30</span>s</div>
           <div class="info">Skor <span id="skor">0</span></div>
         </header>
@@ -147,6 +148,7 @@
       <section id="screen-hasil" class="screen">
         <h2 class="title">Hasil Akhir</h2>
         <p class="hasil-info">Skor: <span id="hasil-skor">0</span>/<span id="hasil-max">0</span></p>
+        <p class="hasil-benar"><span id="hasil-benar">0</span> dari <span id="hasil-total">10</span> soal benar</p>
         <p class="bintang" id="bintang">&#9733;</p>
         <p class="hasil-pesan" id="hasil-pesan"></p>
         <div class="menu-buttons">
