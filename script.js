@@ -153,6 +153,11 @@ function playSoundFinish() {
 
 // Tampilkan layar
 function showScreen(name) {
+  // Hentikan narasi audio saat keluar dari layar materi
+  if (name !== "materi" && typeof hentikanNarasi === "function") {
+    hentikanNarasi();
+  }
+
   // FITUR BARU: Hentikan paksa video YouTube dengan mereset URL iframe-nya
   if (name !== "materi") {
     const videoIframe = document.getElementById("youtube-video");
@@ -455,6 +460,238 @@ function keluarKeMenu() {
   showScreen("menu");
 }
 
+// ==========================================
+// NARASI AUDIO MATERI (WEB SPEECH API)
+// ==========================================
+const dukungSuara = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+
+const narasi = {
+  status: "idle", // idle | playing | paused
+  antrean: [],
+  idxItem: 0,
+  idxKalimat: 0,
+  token: 0,
+  rate: 0.95,
+  suara: null,
+  utterance: null, // disimpan agar tidak dibersihkan browser sebelum selesai
+  modeSatu: false,
+};
+
+const teksStatusAwal = "Tekan Putar Narasi untuk mendengarkan penjelasan materi.";
+
+// Pilih suara Bahasa Indonesia bila tersedia di perangkat
+function pilihSuara() {
+  if (!dukungSuara) return;
+  const daftar = speechSynthesis.getVoices();
+  const norm = (v) => v.lang.toLowerCase().replace("_", "-");
+  narasi.suara =
+    daftar.find((v) => norm(v) === "id-id") ||
+    daftar.find((v) => norm(v).startsWith("id")) ||
+    null;
+}
+
+// Pecah teks menjadi kalimat pendek (lebih stabil di Chrome/Android)
+function pecahKalimat(teks) {
+  return teks.match(/[^.?!]+[.?!]?/g).map((k) => k.trim()).filter(Boolean);
+}
+
+function susunAntrean(idList) {
+  const sumber = idList
+    ? narasiMateri.filter((n) => idList.includes(n.id))
+    : narasiMateri;
+  return sumber.map((n) => ({
+    kartu: n.kartu,
+    judul: n.judul,
+    kalimat: pecahKalimat(n.teks),
+  }));
+}
+
+function setStatusNarasi(teks) {
+  document.getElementById("narasi-status").textContent = teks;
+}
+
+function sorotKartu(kartuId) {
+  document.querySelectorAll(".materi-card.sedang-dibaca").forEach((k) => k.classList.remove("sedang-dibaca"));
+  if (!kartuId) return;
+  const kartu = document.getElementById(kartuId);
+  if (!kartu) return;
+  kartu.classList.add("sedang-dibaca");
+
+  const wadah = document.querySelector(".materi-container");
+  const geser = kartu.getBoundingClientRect().top - wadah.getBoundingClientRect().top - 8;
+  wadah.scrollTo({ top: wadah.scrollTop + geser, behavior: "smooth" });
+}
+
+function perbaruiTombolNarasi() {
+  const putar = document.getElementById("btn-narasi-putar");
+  const stop = document.getElementById("btn-narasi-stop");
+  putar.textContent =
+    narasi.status === "playing" ? "\u275A\u275A Jeda" :
+    narasi.status === "paused" ? "\u25B6 Lanjutkan" :
+    "\u25B6 Putar Narasi";
+  stop.disabled = narasi.status === "idle";
+
+  const kartuAktif = narasi.modeSatu && narasi.status !== "idle" && narasi.antrean[0]
+    ? narasi.antrean[0].kartu
+    : null;
+  document.querySelectorAll(".btn-dengar").forEach((b) => {
+    const aktif = b.dataset.kartu === kartuAktif;
+    b.classList.toggle("aktif", aktif);
+    b.innerHTML = aktif ? "&#9632; Stop" : "&#9654; Dengar";
+  });
+}
+
+// Kirim perintah jeda ke video YouTube agar tidak bertabrakan dengan narasi
+function jedaVideoYoutube() {
+  const iframe = document.getElementById("youtube-video");
+  if (!iframe || !iframe.contentWindow) return;
+  try {
+    iframe.contentWindow.postMessage(
+      JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+      "*"
+    );
+  } catch (e) {
+    /* abaikan */
+  }
+}
+
+function bacaSekarang() {
+  const item = narasi.antrean[narasi.idxItem];
+  if (!item) {
+    selesaiNarasi();
+    return;
+  }
+
+  const token = ++narasi.token;
+  if (narasi.idxKalimat === 0) {
+    sorotKartu(item.kartu);
+    setStatusNarasi(`Sedang membaca: ${item.judul}`);
+  }
+
+  const u = new SpeechSynthesisUtterance(item.kalimat[narasi.idxKalimat]);
+  u.lang = "id-ID";
+  if (narasi.suara) u.voice = narasi.suara;
+  u.rate = narasi.rate;
+  u.pitch = 1;
+
+  u.onend = () => {
+    if (token !== narasi.token || narasi.status !== "playing") return;
+    narasi.idxKalimat++;
+    if (narasi.idxKalimat >= item.kalimat.length) {
+      narasi.idxItem++;
+      narasi.idxKalimat = 0;
+    }
+    bacaSekarang();
+  };
+
+  u.onerror = (e) => {
+    if (token !== narasi.token) return;
+    if (e.error === "canceled" || e.error === "interrupted") return;
+    hentikanNarasi();
+    setStatusNarasi("Narasi audio tidak bisa diputar di perangkat ini. Silakan baca materinya langsung.");
+  };
+
+  narasi.utterance = u;
+  speechSynthesis.speak(u);
+}
+
+function mulaiNarasi(idList) {
+  if (!dukungSuara) return;
+  speechSynthesis.cancel();
+  jedaVideoYoutube();
+
+  narasi.antrean = susunAntrean(idList);
+  narasi.modeSatu = Array.isArray(idList) && idList.length === 1;
+  narasi.idxItem = 0;
+  narasi.idxKalimat = 0;
+  narasi.status = "playing";
+  perbaruiTombolNarasi();
+
+  // Jeda singkat setelah cancel() agar tidak ada suara yang terlewat
+  setTimeout(bacaSekarang, 80);
+}
+
+function jedaNarasi() {
+  if (narasi.status !== "playing") return;
+  narasi.status = "paused";
+  narasi.token++;
+  speechSynthesis.cancel();
+  setStatusNarasi("Narasi dijeda. Tekan Lanjutkan untuk meneruskan.");
+  perbaruiTombolNarasi();
+}
+
+function lanjutNarasi() {
+  if (narasi.status !== "paused") return;
+  narasi.status = "playing";
+  perbaruiTombolNarasi();
+  setTimeout(bacaSekarang, 80);
+}
+
+function selesaiNarasi() {
+  const adaMateri = !narasi.modeSatu;
+  hentikanNarasi();
+  setStatusNarasi(adaMateri
+    ? "Narasi selesai. Siap berlatih? Tekan Mulai Latihan Soal."
+    : "Selesai. Tekan Dengar lagi untuk mengulang bagian ini.");
+}
+
+function hentikanNarasi() {
+  if (!dukungSuara) return;
+  narasi.token++;
+  speechSynthesis.cancel();
+  narasi.status = "idle";
+  narasi.antrean = [];
+  narasi.idxItem = 0;
+  narasi.idxKalimat = 0;
+  narasi.modeSatu = false;
+  sorotKartu(null);
+  setStatusNarasi(teksStatusAwal);
+  perbaruiTombolNarasi();
+}
+
+function bindNarasi() {
+  const putar = document.getElementById("btn-narasi-putar");
+  const stop = document.getElementById("btn-narasi-stop");
+  const kecepatan = document.getElementById("narasi-kecepatan");
+
+  if (!dukungSuara) {
+    putar.disabled = true;
+    stop.disabled = true;
+    document.querySelectorAll(".btn-dengar").forEach((b) => (b.style.display = "none"));
+    setStatusNarasi("Browser ini belum mendukung narasi audio. Coba buka lewat Chrome, Edge, atau Safari terbaru.");
+    return;
+  }
+
+  pilihSuara();
+  speechSynthesis.addEventListener("voiceschanged", pilihSuara);
+  window.addEventListener("pagehide", () => speechSynthesis.cancel());
+
+  putar.addEventListener("click", () => {
+    if (narasi.status === "idle") mulaiNarasi(null);
+    else if (narasi.status === "playing") jedaNarasi();
+    else lanjutNarasi();
+  });
+
+  stop.addEventListener("click", hentikanNarasi);
+
+  kecepatan.addEventListener("change", () => {
+    narasi.rate = parseFloat(kecepatan.value);
+  });
+
+  document.querySelectorAll(".btn-dengar").forEach((b) => {
+    b.addEventListener("click", () => {
+      const kartuId = b.dataset.kartu;
+      const item = narasiMateri.find((n) => n.kartu === kartuId);
+      if (!item) return;
+      const sedangDibaca = narasi.modeSatu && narasi.status !== "idle" && narasi.antrean[0] && narasi.antrean[0].kartu === kartuId;
+      if (sedangDibaca) hentikanNarasi();
+      else mulaiNarasi([item.id]);
+    });
+  });
+
+  perbaruiTombolNarasi();
+}
+
 // Event listener
 function bindEvents() {
   document.getElementById("btn-materi").addEventListener("click", () => showScreen("materi"));
@@ -483,6 +720,7 @@ function bindEvents() {
 // Inisialisasi
 document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
+  bindNarasi();
   loadHighscore();
   showScreen("menu");
 });
