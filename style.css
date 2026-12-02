@@ -767,3 +767,117 @@ body::after {
     margin-bottom: 15px;
   }
 }
+
+/* ===== Narasi Audio ===== */
+.narasi-bar {
+  background: var(--p4-black);
+  border: 3px solid var(--p4-black);
+  box-shadow: 4px 4px 0 var(--p4-yellow-dark);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.narasi-kontrol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-narasi {
+  font-size: 13px;
+  padding: 9px 16px;
+  box-shadow: 3px 3px 0 var(--p4-yellow-dark);
+  border-color: var(--p4-yellow);
+}
+
+.btn-narasi:hover {
+  box-shadow: 5px 5px 0 var(--p4-yellow-dark);
+}
+
+.narasi-opsi {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--p4-yellow);
+  font-family: "Rubik", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.narasi-opsi select {
+  font-family: "Rubik", sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: var(--p4-white);
+  color: var(--p4-black);
+  border: 2px solid var(--p4-yellow);
+  cursor: pointer;
+}
+
+.narasi-status {
+  margin-top: 10px;
+  color: var(--p4-yellow);
+  font-family: "Rubik", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Tombol "Dengar" kecil di tiap kartu materi */
+.btn-dengar {
+  vertical-align: top;
+  margin: 2px 0 0 8px;
+  padding: 3px 10px;
+  font-family: "Rubik", sans-serif;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--p4-black);
+  color: var(--p4-yellow);
+  border: 2px solid var(--p4-black);
+  cursor: pointer;
+  transform: skew(-4deg);
+}
+
+.btn-dengar:hover,
+.btn-dengar.aktif {
+  background: var(--p4-red);
+  color: var(--p4-white);
+}
+
+/* Kartu yang sedang dibacakan */
+.materi-card.sedang-dibaca {
+  outline: 4px solid var(--p4-red);
+  outline-offset: 2px;
+  box-shadow: 6px 6px 0 var(--p4-red);
+  transition: box-shadow 0.2s ease;
+}
+
+@media (max-width: 520px) {
+  .narasi-bar {
+    padding: 10px;
+  }
+
+  .btn-narasi {
+    font-size: 12px;
+    padding: 8px 10px;
+    flex: 1;
+  }
+
+  .narasi-opsi {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .btn-dengar {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+}
