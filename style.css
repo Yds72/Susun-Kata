@@ -325,11 +325,12 @@ body::after {
 .video-wrapper {
   position: relative;
   width: 100%;
-  padding-bottom: 56.25%; /* Rasio 16:9 */
+  padding-bottom: 56.25%; 
   margin-top: 10px;
   border: 3px solid var(--p4-black);
   box-shadow: 3px 3px 0 var(--p4-black);
   background: #000;
+  overflow: hidden;
 }
 
 .video-wrapper iframe {
@@ -338,7 +339,9 @@ body::after {
   left: 0;
   width: 100%;
   height: 100%;
+  border: none;
 }
+
 /* ===== Cara Bermain ===== */
 .cara-list {
   padding: 18px 24px 18px 48px;
@@ -388,6 +391,12 @@ body::after {
   transform: skew(-6deg);
   flex: 1;
   text-align: center;
+}
+
+/* Timer merah saat waktu hampir habis */
+.info.hampir-habis {
+  background: var(--p4-red);
+  color: var(--p4-white);
 }
 
 /* Progress bar */
@@ -635,6 +644,14 @@ body::after {
   color: var(--p4-yellow);
   -webkit-text-stroke: 1.5px var(--p4-black);
   text-shadow: 2px 2px 0 var(--p4-black);
+}
+
+.hasil-benar {
+  text-align: center;
+  margin-top: 12px;
+  font-weight: 900;
+  font-size: 17px;
+  color: var(--p4-black);
 }
 
 /* Bintang hasil akhir khas Persona */
